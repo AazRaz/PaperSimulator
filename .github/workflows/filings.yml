@@ -1,0 +1,28 @@
+name: SEC filings
+# Once a night, reads the SEC's official bulk files and saves tidy statements to the "data" branch.
+on:
+  schedule: [{ cron: '23 9 * * 2-6' }]
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: filings
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env: { UA: 'PaperSimulator ${{ github.repository_owner }}@users.noreply.github.com' }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download
+        run: |
+          mkdir -p /tmp/sec && cd /tmp/sec
+          get() { curl -fsSL --compressed --retry 3 --retry-delay 30 -A "$UA" -o "$1" "$2"; ls -l "$1"; }
+          get tickers.json https://www.sec.gov/files/company_tickers.json; sleep 2
+          get facts.zip https://www.sec.gov/Archives/edgar/daily-index/xbrl/companyfacts.zip; sleep 2
+          get subs.zip https://www.sec.gov/Archives/edgar/daily-index/bulkdata/submissions.zip
+      - name: Read
+        run: python3 scripts/extract.py /tmp/sec/tickers.json /tmp/sec/facts.zip /tmp/sec/subs.zip | node scripts/build.mjs /tmp/sec/tickers.json /tmp/out && du -sh /tmp/out
+      - name: Save
+        run: |
+          cd /tmp/out && git init -q -b data && git add -A
+          git -c user.name=filings -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "SEC filings $(date -u +%F)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data
