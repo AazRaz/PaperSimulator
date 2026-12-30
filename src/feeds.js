@@ -1,4 +1,4 @@
-// Market data and public records. Answers are streamed straight through, so even a 5 MB filing costs the server almost nothing.
+// Market data and public records. Company filings are not here: see scripts/ and .github/workflows/filings.yml. Answers are streamed straight through, so even a 5 MB filing costs the server almost nothing.
 export class Feed extends Error { constructor(m, code = 502) { super(m); this.code = code; } }
 const SYMS = /^[A-Z]{1,6}(?:[.\/][A-Z]{1,3})?(?:,[A-Z]{1,6}(?:[.\/][A-Z]{1,3})?){0,199}$/, DATE = /^\d{4}-\d\d-\d\d(T[\d:.]+Z)?$/, word = r => v => r.test(v);
 const token = word(/^[A-Za-z0-9+/=_|.-]{1,300}$/), num = word(/^\d{1,5}$/);
@@ -18,17 +18,13 @@ export async function alpaca(env, keys, name, q) {
 }
 export const checkKeys = (env, keys) => alpaca(env, keys, 'snapshots', { symbols: 'SPY', feed: 'iex' }).then(r => r.json());
 
-const year = () => new Date().getUTCFullYear(), SEC = env => env.SEC_URL || 'https://data.sec.gov', WWW = env => env.SEC_URL || 'https://www.sec.gov';
+const year = () => new Date().getUTCFullYear();
 const PUB = { // free public records: address, and how long Cloudflare may reuse the answer
-  tickers: env => [WWW(env) + '/files/company_tickers.json', 86400],
-  facts: (env, a) => /^\d{1,10}$/.test(a) && [`${SEC(env)}/api/xbrl/companyfacts/CIK${a.padStart(10, '0')}.json`, 21600],
-  frame: (env, a) => /^(us-gaap)\/[A-Za-z]{3,90}\/(USD|shares)\/CY20\d\d(Q[1-4]I?)?$/.test(a) && [`${SEC(env)}/api/xbrl/frames/${a}.json`, 86400],
-  filings: (env, a) => /^\d{1,10}$/.test(a) && [`${SEC(env)}/submissions/CIK${a.padStart(10, '0')}.json`, 21600],
   treasury: (env, a) => /^20\d\d$/.test(a) && +a <= year() + 1 && [`${env.TREASURY_URL || 'https://home.treasury.gov'}/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/${a}/all?type=daily_treasury_yield_curve&field_tdr_date_value=${a}&page&_format=csv`, 10800],
   fred: (env, a) => /^(HQMCB(2|5|10|20|30)YR|VIXCLS|DEXTAUS|CPIAUCSL|UNRATE|PAYEMS|FEDFUNDS)$/.test(a) && [`${env.FRED_URL || 'https://fred.stlouisfed.org'}/graph/fredgraph.csv?id=${a}&cosd=${year() - 6}-01-01`, 21600],
   ecb: env => [`${env.ECB_URL || 'https://www.ecb.europa.eu'}/stats/eurofxref/eurofxref-daily.xml`, 21600] };
 export async function records(env, name, arg) {
   const f = Object.hasOwn(PUB, name) ? PUB[name](env, String(arg || '')) : null; if (!f) throw new Feed('Not found', 404); const [url, ttl] = f;
   const r = await go(url, { headers: { 'User-Agent': `PaperSimulator ${env.CONTACT || 'AazRaz@users.noreply.github.com'}`, Accept: '*/*', 'Accept-Encoding': 'gzip, deflate' }, cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': ttl, '404': 3600, '400-403': 0, '429': 0, '500-599': 0 } } });
-  if (r.status === 404) throw new Feed('There is nothing on file for that.', 404); if (!r.ok) { const why = (await r.text().catch(() => '')).replace(/<(style|script)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 400), e = new Feed(`The ${{ treasury: 'US Treasury', fred: 'FRED', ecb: 'European Central Bank' }[name] || 'SEC'} website is not answering right now (code ${r.status}).`); e.why = why; throw e; } return r;
+  if (r.status === 404) throw new Feed('There is nothing on file for that.', 404); if (!r.ok) { const why = (await r.text().catch(() => '')).replace(/<(style|script)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 400), e = new Feed(`The ${{ treasury: 'US Treasury', fred: 'FRED', ecb: 'European Central Bank' }[name]} website is not answering right now (code ${r.status}).`); e.why = why; throw e; } return r;
 }
