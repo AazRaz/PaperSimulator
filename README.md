@@ -25,7 +25,8 @@ It runs on Cloudflare's free plan and needs no keys or settings.
 1. Fork this repository.
 2. In Cloudflare, open **Workers & Pages**, choose **Create**, then **Import a repository**, and pick your fork. Leave the settings as they are. The database is made for you.
 3. Open the address it gives you and **make your own account first**. The first account is the owner and can see how many people use the site.
-4. Open `/api/health` on your site to check that it can reach every public data source.
+4. For company accounts, open the **Actions** tab of your fork, allow workflows, and run **SEC filings** once. After that it runs every weeknight and saves its results to the `data` branch. Then change `AazRaz/PaperSimulator` to your fork in `public/js/net.js` and `public/_headers`, or keep it to read from this repository.
+5. Open `/api/health` on your site to check that it can reach every public data source.
 
 Or from a terminal: `npm install`, `npx wrangler login`, `npm run deploy`. To try it on your own computer: `npm run dev`. To check it: `npm test`.
 
@@ -34,7 +35,7 @@ Or from a terminal: `npm install`, `npx wrangler login`, `npm run deploy`. To tr
 | Data | Source |
 |---|---|
 | Quotes, live trades, price history, headlines, dividends and splits | Alpaca, with each person's own key |
-| Company accounts and filing dates | SEC |
+| Company accounts and filing dates | SEC bulk files, read every night by a GitHub Action |
 | Treasury yields | US Treasury |
 | Company bond yields, VIX, inflation, unemployment and jobs | FRED |
 | Exchange rates | European Central Bank |
@@ -42,7 +43,7 @@ Or from a terminal: `npm install`, `npx wrangler login`, `npm run deploy`. To tr
 
 ## Settings
 
-All optional: `SIGNUPS` is `open` (the default), `invite` or `closed`. `INVITE_CODE` is used when it is `invite`. `CONTACT` is a web page or email for the SEC, which asks automated visitors to say who they are.
+All optional: `SIGNUPS` is `open` (the default), `invite` or `closed`. `INVITE_CODE` is used when it is `invite`. 
 
 ## Privacy and safety
 
@@ -52,12 +53,13 @@ This version is for practice. **Do not connect real money to it.** If children w
 
 ## How it is built
 
-`public/` is the website, in plain JavaScript with no build step: `desk.js` is the app, `core.js` the trading rules, `facts.js` reads SEC filings, `three.js`, `dcf.js` and `value.js` are the models, `book.js` and `xlsx.js` write the Excel file, `lab.js` holds the statistics. `src/` is the server.
+`public/` is the website, in plain JavaScript with no build step: `desk.js` is the app, `core.js` the trading rules, `facts.js` reads SEC filings (in `scripts/`, not in the browser), `three.js`, `dcf.js` and `value.js` are the models, `book.js` and `xlsx.js` write the Excel file, `lab.js` holds the statistics. `src/` is the server.
 
 ## Known limits
 
 - Live prices come from one exchange, so small stocks can look out of date between trades.
 - Resting limit and stop orders are checked while the page is open. Days you missed are checked against each day's high and low when you return.
+- Company accounts are a day behind the filings. GitHub may pause the nightly job if a repository sees no activity for 60 days, and one click in the Actions tab restarts it.
 - Banks and insurers lay out their accounts differently, so the three-statement model does not cover them.
 - US market holidays are listed up to the end of 2028.
 

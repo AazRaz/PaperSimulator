@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "test": "node test/model.test.mjs && node test/lab.test.mjs && node test/run.mjs"
+    "test": "node test/model.test.mjs && node test/filings.test.mjs && node test/lab.test.mjs && node test/run.mjs"
   },
   "license": "MIT",
   "devDependencies": {
