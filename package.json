@@ -1,0 +1,23 @@
+{
+  "name": "papersimulator",
+  "version": "1.0.0",
+  "description": "A free stock market simulator with accounts, a strategy lab and lessons. Learn investing with pretend money.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node test/lab.test.mjs && node test/run.mjs"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  },
+  "private": true,
+  "type": "module",
+  "cloudflare": {
+    "bindings": {
+      "DB": {
+        "description": "Holds accounts and trades."
+      }
+    }
+  }
+}
