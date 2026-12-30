@@ -79,10 +79,6 @@ const Core = (() => {
   }
   const SYM = /^(?:([A-Z]{2,14}):)?([A-Z0-9][A-Z0-9.\-]{0,11})$/;
   const parseSym = s => { const m = SYM.exec(String(s).trim().toUpperCase()); return m ? { ex: m[1] || '', sym: m[2] } : null; };
-  const quoteCsv = list => ['symbol,price,prev,open,high,low,time,name'].concat(list.map(({ ex, sym }, i) => {
-    const c = f => `"=IFERROR(${f},"""")"`, a = `$A${i + 2}`, g = k => c(`GOOGLEFINANCE(${a},""${k}"")`);
-    return [`${ex ? ex + ':' : ''}${sym}`, g('price'), g('closeyest'), g('priceopen'), g('high'), g('low'), c(`TEXT(GOOGLEFINANCE(${a},""tradetime""),""yyyy-mm-dd hh:mm"")`), g('name')].join(',');
-  })).join('\n') + '\n';
   function rows(text) {
     const rows = []; let r = [], f = '', q = false;
     for (let i = 0; i < text.length; i++) { const c = text[i];
@@ -91,11 +87,9 @@ const Core = (() => {
     if (f || r.length) { r.push(f); rows.push(r); }
     return rows;
   }
-  function parseCsv(text) {
-    const num = x => { const v = parseFloat(String(x || '').replace(/[$,]/g, '')); return isFinite(v) ? v : 0; }, out = {};
-    for (const x of rows(text).slice(1)) { const k = parseSym(x[0]); if (k) out[k.sym] = { p: num(x[1]), prev: num(x[2]), o: num(x[3]), h: num(x[4]), l: num(x[5]), t: /^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(x[6]) ? x[6] : '', name: String(x[7] || '').slice(0, 80), ex: k.ex }; }
-    return out;
-  }
-  return { ny, isOpen, session, nextDay, tradingDay, replay, account, check, decide, parseSym, quoteCsv, parseCsv, rows };
+  return { ny, isOpen, session, nextDay, tradingDay, replay, account, check, decide, parseSym, rows };
 })();
-export default Core;
+// Return over a period, for the account and each index, from the same starting day.
+Core.period = (nav, bench, start, back, now) => { const k = Object.keys(nav).sort(), first = k[0], end = k.at(-1), at = (m, d) => { const x = Object.keys(m || {}).filter(y => y <= d).sort().at(-1); return x ? m[x] : null; }, t = back ? new Date(Date.parse(end) - back * 864e5).toISOString().slice(0, 10) : first, young = back && t < first, from = young || !back ? first : t, mine = young || !back ? start : at(nav, from), days = k.filter(d => d > from || (d === from)), base = Object.fromEntries(Object.keys(bench).map(s => [s, at(bench[s], from)]));
+  return { from, end, young, full: t, days, you: days.map(d => nav[d] / mine - 1), b: Object.fromEntries(Object.keys(bench).map(s => [s, days.map(d => { const v = at(bench[s], d); return base[s] && v ? v / base[s] - 1 : null; })])), alone: Object.fromEntries(Object.keys(bench).map(s => { const a = at(bench[s], t), b = at(bench[s], end); return [s, a && b ? b / a - 1 : null]; })) }; };
+

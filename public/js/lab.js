@@ -1,4 +1,5 @@
 // The maths behind the Lab. Plain functions: arrays of prices in, numbers out. All rates are decimals.
+const Lab = (() => {
 const mean = a => a.reduce((x, y) => x + y, 0) / a.length, sum = a => a.reduce((x, y) => x + y, 0);
 const sd = a => { const m = mean(a); return Math.sqrt(sum(a.map(x => (x - m) ** 2)) / (a.length - 1)); };
 const rets = c => c.slice(1).map((x, i) => x / c[i] - 1), q = (a, p) => { const s = [...a].sort((x, y) => x - y), i = (s.length - 1) * p, k = Math.floor(i); return s[k] + (s[Math.min(k + 1, s.length - 1)] - s[k]) * (i - k); }, Y = 252;
@@ -35,4 +36,5 @@ function tune(b, plan, cost, short, cutAt = .7) { const P = PLANS[plan], cut = M
 function pair(a, b, look = 60) { const x = a.map(Math.log), y = b.map(Math.log), o = ols(x, [y]), g = o.b[1], s = x.map((v, i) => v - g * y[i]), z = s.map((v, i) => { if (i < look - 1) return null; const w = s.slice(i - look + 1, i + 1), d = sd(w); return d ? (v - mean(w)) / d : 0; }), ds = s.slice(1).map((v, i) => v - s[i]), k = ols(ds, [s.slice(0, -1)]); return { hedge: g, z, now: z.at(-1), adf: k ? k.t[1] : 0, half: k && k.b[1] < 0 ? -Math.log(2) / k.b[1] : null, corr: corr(rets(a), rets(b)) }; }
 // Thousands of made-up years, built by shuffling blocks of days that really happened.
 function futures(r, days = 252, runs = 1000, block = 10, rnd = Math.random) { const ends = [], P = []; for (let k = 0; k < runs; k++) { let e = 1; const path = [1]; while (path.length <= days) { const s = Math.floor(rnd() * Math.max(1, r.length - block)); for (let i = 0; i < block && path.length <= days; i++) { e *= 1 + r[s + i]; path.push(e); } } ends.push(e); P.push(path); } const at = p => Array.from({ length: days + 1 }, (_, i) => i % 6 && i !== days ? null : q(P.map(x => x[i]), p)); return { lo: at(.05), mid: at(.5), hi: at(.95), loss: ends.filter(x => x < 1).length / runs, bad: q(ends, .05) - 1, good: q(ends, .95) - 1, typical: q(ends, .5) - 1 }; }
-export default { mean, sum, sd, rets, q, vol, ewma, roll, drawdown, ols, beta, corr, spread, risk, contrib, trend, guess, PLANS, backtest, tune, pair, futures, sma };
+return { mean, sum, sd, rets, q, vol, ewma, roll, drawdown, ols, beta, corr, spread, risk, contrib, trend, guess, PLANS, backtest, tune, pair, futures, sma };
+})();

@@ -1,0 +1,26 @@
+// The stocks the screener starts with. People can add their own.
+const UNI = Object.entries({
+'Information Technology|Semiconductors': 'NVDA AVGO AMD QCOM TXN INTC MU ADI MRVL MCHP ON NXPI MPWR ARM TSM',
+'Information Technology|Chip equipment': 'ASML AMAT LRCX KLAC ACMR TER ENTG ONTO CAMT',
+'Information Technology|Software': 'MSFT ORCL CRM ADBE NOW INTU PANW CRWD SNPS CDNS FTNT WDAY PLTR SNOW DDOG',
+'Information Technology|Hardware and services': 'AAPL CSCO IBM ACN ANET DELL HPQ HPE APH GLW NTAP WDC STX NLST CRWV',
+'Communication Services|Media and internet': 'GOOGL META NFLX DIS CMCSA SPOT RDDT PINS TTWO LYV',
+'Communication Services|Telecom': 'VZ T TMUS CHTR',
+'Consumer Discretionary|Retail and autos': 'AMZN TSLA HD LOW TJX ROST ORLY AZO GM F EBAY BBY ETSY MELI',
+'Consumer Discretionary|Travel and leisure': 'MCD SBUX CMG BKNG ABNB MAR HLT RCL CCL LVS MTN BRSL YUM DRI',
+'Consumer Staples|Food, drink and household': 'WMT COST PG KO PEP PM MO MDLZ CL KMB GIS KHC STZ TGT KR CENTA HSY MNST',
+'Health Care|Pharma and biotech': 'LLY JNJ MRK ABBV PFE BMY AMGN GILD VRTX REGN NVO AZN MRNA BIIB',
+'Health Care|Devices and services': 'UNH TMO ABT DHR ISRG SYK MDT BSX ELV CI HCA CVS ZTS EW',
+'Financials|Banks and brokers': 'JPM BAC WFC C GS MS SCHW USB PNC TFC JEF IBKR COF',
+'Financials|Insurance and asset managers': 'BRK.B BLK BX KKR APO CB PGR AIG MET AFL SPGI MCO ICE CME',
+'Financials|Payments and lenders': 'V MA AXP PYPL FISV AFCG ARCC MAIN ONIT ETOR',
+'Industrials|Aerospace and defence': 'GE RTX BA LMT NOC GD LHX HII IA TDG HWM AVAV',
+'Industrials|Machinery and transport': 'CAT DE HON UNP UPS FDX CSX NSC EMR ETN PH CMI PCAR DAL UAL ALGT WM',
+'Industrials|Construction and electrical': 'IESC PWR EME FIX VRT GEV URI',
+'Energy|Oil, gas and services': 'XOM CVX COP EOG SLB OXY PSX VLO MPC HAL BKR FANG WMB KMI OMSE',
+'Energy|Shipping': 'IMPP FRO STNG INSW DHT TNK',
+'Materials|Metals and mining': 'AA NEM FCX SCCO NUE STLD AEM WPM FNV RGLD MTA TFPM RIO BHP VALE',
+'Materials|Chemicals': 'LIN SHW APD ECL DOW DD ASH ALB CF',
+'Utilities|Power and water': 'NEE SO DUK CEG VST AEP D EXC SRE NRG AWK',
+'Real Estate|REITs': 'PLD AMT EQIX SPG O WELL PSA DLR CCI VICI SLG NHI BXP'
+}).flatMap(([k, v]) => { const [s, g] = k.split('|'); return v.split(' ').map(t => { const [e, y] = t.includes(':') ? t.split(':') : ['', t]; return { sym: y, ex: e, s, g }; }); });
