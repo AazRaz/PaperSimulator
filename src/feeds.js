@@ -29,6 +29,6 @@ const PUB = { // free public records: address, and how long Cloudflare may reuse
   ecb: env => [`${env.ECB_URL || 'https://www.ecb.europa.eu'}/stats/eurofxref/eurofxref-daily.xml`, 21600] };
 export async function records(env, name, arg) {
   const f = Object.hasOwn(PUB, name) ? PUB[name](env, String(arg || '')) : null; if (!f) throw new Feed('Not found', 404); const [url, ttl] = f;
-  const r = await go(url, { headers: { 'User-Agent': `PaperSimulator/2.0 (open source; ${env.CONTACT || 'github.com/AazRaz/PaperSimulator'})`, Accept: '*/*' }, cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': ttl, '404': 3600, '400-403': 0, '429': 0, '500-599': 0 } } });
-  if (r.status === 404) throw new Feed('There is nothing on file for that.', 404); if (!r.ok) throw new Feed(`The ${{ treasury: 'US Treasury', fred: 'FRED', ecb: 'European Central Bank' }[name] || 'SEC'} website is not answering right now.`); return r;
+  const r = await go(url, { headers: { 'User-Agent': `PaperSimulator ${env.CONTACT || 'github.com/AazRaz/PaperSimulator 375637930+AazRaz@users.noreply.github.com'}`, Accept: '*/*', 'Accept-Encoding': 'gzip, deflate' }, cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': ttl, '404': 3600, '400-403': 0, '429': 0, '500-599': 0 } } });
+  if (r.status === 404) throw new Feed('There is nothing on file for that.', 404); if (!r.ok) throw new Feed(`The ${{ treasury: 'US Treasury', fred: 'FRED', ecb: 'European Central Bank' }[name] || 'SEC'} website is not answering right now (code ${r.status}).`); return r;
 }
