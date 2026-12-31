@@ -9,13 +9,17 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    env: { UA: 'PaperSimulator ${{ github.repository_owner }}@users.noreply.github.com' }
+    env: { UA: 'PaperSimulator ${{ secrets.SEC_CONTACT }}' } # a contact email, which the SEC asks for. Add it under Settings, Secrets, Actions.
     steps:
       - uses: actions/checkout@v4
       - name: Download
         run: |
           mkdir -p /tmp/sec && cd /tmp/sec
-          get() { curl -fsSL --compressed --retry 3 --retry-delay 30 -A "$UA" -o "$1" "$2"; ls -l "$1"; }
+          get() {
+            code=$(curl -sSL --compressed --retry 3 --retry-delay 30 -A "$UA" -o "$1" -w '%{http_code}' "$2")
+            if [ "$code" != 200 ]; then echo "The SEC answered $code for $2"; head -c 6000 "$1" | sed 's/<[^>]*>/ /g' | tr -s ' \n' ' ' | head -c 1500; exit 1; fi
+            ls -l "$1"
+          }
           get tickers.json https://www.sec.gov/files/company_tickers.json; sleep 2
           get facts.zip https://www.sec.gov/Archives/edgar/daily-index/xbrl/companyfacts.zip; sleep 2
           get subs.zip https://www.sec.gov/Archives/edgar/daily-index/bulkdata/submissions.zip
